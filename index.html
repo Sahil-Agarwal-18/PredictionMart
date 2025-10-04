@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PredictionMart — Where Markets Predict the Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#071029;
+    --panel:#0b1724;
+    --muted:#9aa4b2;
+    --accent:#6ee7b7;
+    --glass: rgba(255,255,255,0.03);
+    --radius:12px;
+    --max-width:1150px;
+    --gap:20px;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:#e6eef6;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#031021 0%, #071029 70%);-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent)}
+  .wrap{max-width:var(--max-width);margin:20px auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:var(--gap);}
+  @media (max-width:920px){ .wrap{grid-template-columns:1fr;padding:12px;}}
+  header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#34d399,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:800;color:#072032}
+  h1{font-size:1.05rem;margin:0}
+  .tag{color:var(--muted);font-size:0.9rem}
+  main{min-width:0}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:16px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 8px 30px rgba(0,0,0,0.6);margin-bottom:var(--gap)}
+  .hero{display:flex;flex-direction:column;justify-content:space-between;min-height:220px;border-radius:14px;overflow:hidden;position:relative;background-color:#0e1b2a}
+  .hero .overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(2,6,23,0.25), rgba(2,6,23,0.45));pointer-events:none}
+  .hero-content{position:relative;z-index:2;padding:20px;display:flex;flex-direction:column;gap:12px}
+  .kicker{font-weight:700;color:var(--accent);font-size:0.85rem}
+  .hero h2{margin:0;color:#eaf6f1}
+  .hero p{margin:0;color:var(--muted)}
+  .hero-actions{display:flex;gap:10px;margin-top:6px}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:9px 12px;border-radius:10px;color:var(--accent);cursor:pointer;font-weight:600}
+  .btn:focus{outline:3px solid rgba(110,231,183,0.12);outline-offset:2px}
+  section h3{margin:0 0 8px 0}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (max-width:640px){ .grid-2{grid-template-columns:1fr} }
+  .persona{display:flex;gap:12px;align-items:flex-start}
+  .avatar{width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+  .muted{color:var(--muted);font-size:0.94rem;line-height:1.45}
+  aside{position:relative;top:0}
+  .widget{margin-bottom:var(--gap)}
+  .sim-card{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));}
+  canvas{width:100%!important;height:220px!important;display:block;border-radius:8px;background:transparent}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .stat{margin-top:8px;font-weight:700;color:var(--muted)}
+  .video-wrap{border-radius:10px;overflow:hidden;background:#000;min-height:150px;display:flex;align-items:center;justify-content:center}
+  .video-wrap button{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);color:var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}
+  .form-row{display:flex;gap:8px;align-items:center}
+  input[type="number"]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted)}
+  .result{margin-top:10px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--muted)}
+  .error{color:#ffb4b4;font-weight:700}
+  .collapsible{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:8px;cursor:pointer;text-align:left;width:100%;color:var(--accent)}
+  .panel-body{max-height:0;overflow:hidden;transition:max-height .25s ease;padding:0 8px}
+  pre{background:rgba(0,0,0,0.12);padding:12px;border-radius:8px;color:var(--muted);overflow:auto}
+  footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:0.9rem;margin-top:6px}
+  :focus{outline:none}
+  :focus-visible{outline:3px solid rgba(99,102,241,0.16);outline-offset:2px}
+</style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="brand" aria-hidden="false">
+        <div class="logo" aria-hidden="true">PM</div>
+        <div>
+          <h1>PredictionMart</h1>
+          <div class="tag">Where Markets Predict the Future</div>
+        </div>
+      </div>
+      <nav aria-label="Top actions">
+        <button class="btn" onclick="document.getElementById('signup')?.scrollIntoView({behavior:'smooth'})" aria-label="Sign up">Sign up</button>
+      </nav>
+    </header>
+
+    <!-- LEFT / MAIN -->
+    <main>
+      <!-- HERO: low-res then swap to HERO_IMG_URL_PLACEHOLDER on load (lazy swap) -->
+      <section class="panel hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <div class="kicker">Democratized Forecasting</div>
+          <h2 id="hero-title">PredictionMart — Where Markets Predict the Future</h2>
+          <p class="muted">Trade contracts that pay $1 if an event occurs. Prices range 0–1 and represent implied market probabilities.</p>
+          <div class="hero-actions">
+            <button class="btn" id="to-sim" aria-controls="market-sim" aria-label="Jump to market simulator">Try Market Simulator</button>
+            <button class="btn" id="to-concept" aria-controls="concept" aria-label="Jump to concept section">How it works</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mission -->
+      <section class="panel" id="mission" aria-labelledby="mission-h">
+        <h3 id="mission-h">Mission</h3>
+        <p class="muted">Make probabilistic forecasting accessible and actionable. Align incentives, surface collective intelligence, and provide transparent markets to convert beliefs into tradable assets.</p>
+      </section>
+
+      <!-- Personas -->
+      <section class="panel" aria-labelledby="personas-h">
+        <h3 id="personas-h">Target Personas</h3>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="persona"><div class="avatar">TR</div><div><strong>Trader</strong><div class="muted">Seeks arbitrage and edge across markets.</div></div></div>
+          <div class="persona"><div class="avatar">RS</div><div><strong>Researcher</strong><div class="muted">Uses market-implied probabilities as forecast baselines.</div></div></div>
+          <div class="persona"><div class="avatar">PM</div><div><strong>Product Manager</strong><div class="muted">Hedges launch risks and informs decisions from market signals.</div></div></div>
+          <div class="persona"><div class="avatar">ED</div><div><strong>Educator / Enthusiast</strong><div class="muted">Learns probabilistic thinking by participating.</div></div></div>
+        </div>
+      </section>
+
+      <!-- Concept -->
+      <section class="panel" id="concept" aria-labelledby="concept-h">
+        <h3 id="concept-h">Conceptual Preliminaries — Price = Probability</h3>
+        <p class="muted">Binary contracts pay $1 if the event occurs, $0 otherwise. The market price p is what you pay per share; it equals the market’s implied probability. Example: price 0.30 = 30% implied probability. Buying $30 at 0.30 yields 100 shares; payout if true = $100 (profit $70).</p>
+      </section>
+
+      <!-- Operational Flow -->
+      <section class="panel" aria-labelledby="flow-h">
+        <h3 id="flow-h">Operational Flow</h3>
+        <ol class="muted">
+          <li><strong>Sign up</strong> — create account, verify identity if required.</li>
+          <li><strong>Deposit</strong> — fund your wallet to buy shares.</li>
+          <li><strong>Buy / Sell</strong> — place market/limit orders; price = probability.</li>
+          <li><strong>Settle</strong> — after resolution, contracts pay $1 or $0 per share per market rules.</li>
+        </ol>
+      </section>
+
+      <!-- Example Transactions -->
+      <section class="panel" aria-labelledby="examples-h">
+        <h3 id="examples-h">Example Transactions</h3>
+        <div style="display:grid;gap:10px">
+          <div><strong>1) Election — Price 0.62</strong><div class="muted">Buy $62 → 100 shares. If event true: receive $100 → profit $38. If false: lose $62.</div></div>
+          <div><strong>2) Product Launch — Price 0.20</strong><div class="muted">Buy $20 → 100 shares. If true: receive $100 → profit $80. If false: lose $20.</div></div>
+          <div><strong>3) Moonshot — Price 0.03</strong><div class="muted">Buy $3 → 100 shares. If true: receive $100 → profit $97. If false: lose $3.</div></div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="panel" aria-labelledby="faq-h">
+        <h3 id="faq-h">FAQ / Settlement Note</h3>
+        <p class="muted"><strong>Q:</strong> How are disputes resolved? <strong>A:</strong> Every market includes explicit resolution criteria and trusted oracles/moderators for edge cases. Always read the market's resolution policy and evidence requirements.</p>
+      </section>
+    </main>
+
+    <!-- ASIDE / SIDEBAR -->
+    <aside>
+      <!-- Market Simulator -->
+      <section class="panel widget" id="market-sim" aria-labelledby="sim-h">
+        <h3 id="sim-h">Market Simulator</h3>
+        <div class="sim-card" style="margin-top:10px">
+          <canvas id="simChart" role="img" aria-label="Market simulator chart"></canvas>
+          <div class="controls" role="group" aria-label="Market simulator controls">
+            <button class="btn" id="addTickBtn" aria-label="Add a single tick to the market">Add tick</button>
+            <button class="btn" id="playBtn" aria-label="Play market — auto append every second">Play</button>
+            <button class="btn" id="stopBtn" aria-label="Stop market playback" disabled>Stop</button>
+            <button class="btn" id="resetBtn" aria-label="Reset simulator to initial state">Reset</button>
+          </div>
+          <div class="stat" id="currentPrice" aria-live="polite">Current price: —</div>
+        </div>
+      </section>
+
+      <!-- Video (lazy load) -->
+      <section class="panel widget" aria-labelledby="video-h">
+        <h3 id="video-h">Intro Video</h3>
+        <div class="video-wrap" id="videoWrap" aria-live="polite" style="margin-top:10px">
+          <button id="loadVideoBtn" aria-label="Load introduction video">Load Video</button>
+        </div>
+      </section>
+
+      <!-- Payoff Calculator -->
+      <section class="panel widget" aria-labelledby="calc-h">
+        <h3 id="calc-h">Payoff Calculator</h3>
+        <label class="muted" for="priceInput">Price per share (0 - 1)</label>
+        <input id="priceInput" type="number" min="0.0001" max="1" step="0.0001" value="0.30" aria-label="Price per share">
+        <label class="muted" for="investInput" style="margin-top:8px;display:block">Investment amount ($)</label>
+        <input id="investInput" type="number" min="0" step="0.01" value="30" aria-label="Investment amount">
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="calcBtn" aria-label="Calculate payoff">Calculate</button>
+          <button class="btn" id="clearBtn" aria-label="Clear calculator">Clear</button>
+        </div>
+        <div id="calcError" class="error" role="alert" style="display:none;margin-top:8px"></div>
+        <div id="calcResult" class="result" aria-live="polite" style="display:none"></div>
+      </section>
+    </aside>
+
+    <footer><div class="muted">Prototype for educational use only. Not financial advice. © PredictionMart</div></footer>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <script>
+  // Settings (edit here if needed)
+  const MAX_POINTS = 100;            // MAX_POINTS: maximum stored ticks
+  const STEP_SIZE = 0.03;            // STEP_SIZE: random-walk step magnitude (±STEP_SIZE)
+  const AUTOPLAY_INTERVAL_MS = 1000; // AUTOPLAY_INTERVAL_MS: autoplay interval in ms
+
+  /* -----------------------
+     Lazy-swap hero background (keeps HERO_IMG_URL_PLACEHOLDER verbatim)
+     ----------------------- */
+  (function lazyHero(){
+    const heroBg = document.getElementById('hero-bg');
+    if(!heroBg) return;
+    // Create an Image to ensure browser loads it; swap style on load
+    const img = new Image();
+    img.src = 'HERO_IMG_URL_PLACEHOLDER';
+    img.onload = function(){
+      heroBg.style.transition = 'filter 300ms ease, transform 300ms ease';
+      heroBg.style.filter = 'blur(0px)';
+      heroBg.style.transform = 'scale(1)';
+      // ensure full-res is used (already set as background-image)
+    };
+  })();
+
+  /* ===========================
+     MARKET SIMULATOR (Chart.js)
+     - initialize ~10 points (0-1)
+     - Add tick: random-walk ±STEP_SIZE (clamped 0-1)
+     - Play/Stop: auto-append every AUTOPLAY_INTERVAL_MS
+     - MAX_POINTS enforced
+     - Animations disabled; updates use chart.update('none')
+     - Current price updated via requestAnimationFrame (rAF) batching
+     =========================== */
+  (function marketSimulator(){
+    const canvas = document.getElementById('simChart');
+    const ctx = canvas.getContext('2d');
+
+    // Initialize ~10 points
+    const INIT_POINTS = 10;
+    const labels = Array.from({length: INIT_POINTS}, (_,i) => i.toString());
+    const data = Array.from({length: INIT_POINTS}, ()=> Math.random());
+
+    const simChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Price',
+          data: data,
+          borderWidth: 2,
+          pointRadius: 3,
+          tension: 0.25,
+          fill: true
+        }]
+      },
+      options: {
+        animation: { duration: 0 }, // disable animations
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 1 },
+          x: { display: false }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // DOM controls
+    const addBtn = document.getElementById('addTickBtn');
+    const playBtn = document.getElementById('playBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const currentPriceEl = document.getElementById('currentPrice');
+
+    // rAF batching
+    let statScheduled = false;
+    function scheduleStatUpdate(){
+      if(statScheduled) return;
+      statScheduled = true;
+      requestAnimationFrame(()=>{
+        const ds = simChart.data.datasets[0].data;
+        const last = ds.length ? ds[ds.length-1] : undefined;
+        if(last === undefined){
+          currentPriceEl.textContent = 'Current price: —';
+        } else {
+          currentPriceEl.textContent = `Current price: ${last.toFixed(2)} — ${Math.round(last*100)}% implied probability`;
+        }
+        statScheduled = false;
+      });
+    }
+
+    // bounded random-walk next value
+    function nextRandomWalk(prev){
+      const step = (Math.random()*2 - 1) * STEP_SIZE; // ±STEP_SIZE
+      let next = prev + step;
+      // clamp
+      if(next < 0) next = 0;
+      if(next > 1) next = 1;
+      return next;
+    }
+
+    // add tick
+    function addTick(){
+      const ds = simChart.data.datasets[0].data;
+      const lbls = simChart.data.labels;
+      const prev = ds.length ? ds[ds.length-1] : Math.random();
+      const nv = nextRandomWalk(prev);
+      ds.push(nv);
+      lbls.push(String(lbls.length));
+      if(ds.length > MAX_POINTS){
+        ds.shift();
+        lbls.shift();
+      }
+      simChart.update('none'); // no animation for performance
+      scheduleStatUpdate();
+    }
+
+    // keyboard-accessible binding helper
+    function bindClickable(el, fn){
+      el.addEventListener('click', fn);
+      el.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          fn();
+        }
+      });
+    }
+
+    bindClickable(addBtn, addTick);
+
+    // autoplay guard (single timer)
+    let autoplayTimer = null;
+    function startAutoplay(){
+      if(autoplayTimer) return;
+      autoplayTimer = setInterval(addTick, AUTOPLAY_INTERVAL_MS);
+      playBtn.setAttribute('disabled', 'true');
+      stopBtn.removeAttribute('disabled');
+    }
+    function stopAutoplay(){
+      if(!autoplayTimer) return;
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+      playBtn.removeAttribute('disabled');
+      stopBtn.setAttribute('disabled', 'true');
+    }
+    bindClickable(playBtn, startAutoplay);
+    bindClickable(stopBtn, stopAutoplay);
+
+    bindClickable(resetBtn, ()=>{
+      simChart.data.labels.length = 0;
+      simChart.data.datasets[0].data.length = 0;
+      for(let i=0;i<INIT_POINTS;i++){
+        simChart.data.labels.push(String(i));
+        simChart.data.datasets[0].data.push(Math.random());
+      }
+      simChart.update('none');
+      scheduleStatUpdate();
+      stopAutoplay();
+    });
+
+    // initial stat
+    scheduleStatUpdate();
+
+    // expose for dev
+    window.PredictionMart = window.PredictionMart || {};
+    window.PredictionMart.simChart = simChart;
+  })();
+
+  /* =====================
+     Lazy-load YouTube iframe on user click
+     - Uses VIDEO_ID_PLACEHOLDER verbatim
+     ===================== */
+  (function lazyVideo(){
+    const btn = document.getElementById('loadVideoBtn');
+    const wrap = document.getElementById('videoWrap');
+    let loaded = false;
+    btn.addEventListener('click', ()=>{
+      if(loaded) return;
+      const iframe = document.createElement('iframe');
+      iframe.width = "560";
+      iframe.height = "315";
+      iframe.title = "PredictionMart Introduction";
+      iframe.loading = "lazy";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.src = `https://www.youtube-nocookie.com/embed/iYmL1D9Nc5s?rel=0&modestbranding=1&playsinline=1`;
+      wrap.innerHTML = '';
+      wrap.appendChild(iframe);
+      loaded = true;
+    });
+    btn.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); btn.click(); } });
+  })();
+
+  /* =====================
+     Payoff Calculator
+     - shares = floor(investment / price)
+     - payout = shares * 1
+     - profit = payout - investment
+     - validate inputs and show clear errors
+     ===================== */
+  (function payoff(){
+    const priceEl = document.getElementById('priceInput');
+    const investEl = document.getElementById('investInput');
+    const calcBtn = document.getElementById('calcBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const errEl = document.getElementById('calcError');
+    const resEl = document.getElementById('calcResult');
+
+    function showError(msg){
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+      resEl.style.display = 'none';
+    }
+    function clearError(){
+      errEl.textContent = '';
+      errEl.style.display = 'none';
+    }
+
+    calcBtn.addEventListener('click', ()=>{
+      clearError();
+      resEl.style.display = 'none';
+      const price = Number(priceEl.value);
+      const invest = Number(investEl.value);
+      if(isNaN(price) || price <= 0 || price > 1){
+        showError('Enter a valid price per share (greater than 0 and ≤ 1).');
+        return;
+      }
+      if(isNaN(invest) || invest <= 0){
+        showError('Enter an investment amount greater than 0.');
+        return;
+      }
+      const shares = Math.floor(invest / price);
+      const payout = shares * 1;
+      const profit = payout - invest;
+      resEl.innerHTML = `
+        <div><strong>Shares purchased:</strong> ${shares}</div>
+        <div style="margin-top:6px"><strong>Payout if true:</strong> $${payout.toFixed(2)}</div>
+        <div style="margin-top:6px"><strong>Profit (if true):</strong> $${profit.toFixed(2)}</div>
+        <div style="margin-top:6px;color:${profit<0? '#ffb4b4' : 'var(--muted)'}"><strong>Loss (if false):</strong> $${(-invest).toFixed(2)}</div>
+      `;
+      resEl.style.display = 'block';
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      priceEl.value = '';
+      investEl.value = '';
+      clearError();
+      resEl.style.display = 'none';
+      priceEl.focus();
+    });
+
+    [priceEl, investEl].forEach(inp=>{
+      inp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); calcBtn.click(); }});
+    });
+  })();
+
+  /* =====================
+     Deploy panel toggle
+     ===================== */
+  (function deployToggle(){
+    const toggle = document.getElementById('deployToggle');
+    const panel = document.getElementById('deployPanel');
+    toggle.addEventListener('click', ()=>{
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      if(!expanded){
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        panel.setAttribute('aria-hidden','false');
+      } else {
+        panel.style.maxHeight = '0px';
+        panel.setAttribute('aria-hidden','true');
+      }
+    });
+    toggle.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle.click(); } });
+  })();
+
+  /* Smooth anchors */
+  document.getElementById('to-sim')?.addEventListener('click', ()=> document.getElementById('market-sim')?.scrollIntoView({behavior:'smooth'}));
+  document.getElementById('to-concept')?.addEventListener('click', ()=> document.getElementById('concept')?.scrollIntoView({behavior:'smooth'}));
+
+  /* Visible focus helpers for keyboard users */
+  document.querySelectorAll('button, input').forEach(el=>{
+    el.addEventListener('focus', ()=> el.classList.add('focus-visible'));
+    el.addEventListener('blur', ()=> el.classList.remove('focus-visible'));
+  });
+  </script>
+</body>
+</html>
